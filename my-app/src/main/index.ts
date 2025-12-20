@@ -3,6 +3,10 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { setupWindowIPC } from './ipc/window-ipc'
+import { setupLockIPC } from './ipc/lock-ipc'
+import { setupSecurityIPC } from './ipc/security-ipc'
+
+import { securityManager } from './ipc/security-manager'
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
@@ -64,6 +68,8 @@ app.whenReady().then(() => {
 
 
   setupWindowIPC()
+  setupLockIPC()
+  setupSecurityIPC()
   createWindow()
 
   app.on('activate', function () {
@@ -82,5 +88,9 @@ app.on('window-all-closed', () => {
   }
 })
 
+app.on('will-quit', async () => {
+  // 确保退出时解锁，否则你的文件夹会被锁死，需要管理员权限修复
+  await securityManager.unlockProject()
+})
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and require them here.

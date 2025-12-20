@@ -3,10 +3,11 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import pinia from './store'
 import 'dockview-vue/dist/styles/dockview.css' // ⚠️ 引入 Dockview 样式
-import { markRaw } from 'vue'
+// import { markRaw } from 'vue'
 import ContentPanel from './components/ContentPanel.vue'
 import CustomTab from './components/CustomTab.vue'
-
+import Editor from './components/Editor.vue'
+import LockEditor from './components/LockEditor.vue'
 // 1. 注册内容组件
 // const components = {
 //   // 名字 'default' 对应 addPanel 里的 component
@@ -22,5 +23,8 @@ const app = createApp(App)
 
 app.component('ContentPanel', ContentPanel)
 app.component('CustomTab', CustomTab)
+app.component('Editor', Editor)
+app.component('LockEditor', LockEditor)
+
 app.use(pinia)
 app.mount('#app')

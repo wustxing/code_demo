@@ -1,4 +1,4 @@
-import { contextBridge,ipcRenderer  } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
@@ -6,10 +6,38 @@ import { electronAPI } from '@electron-toolkit/preload'
 const api = {
   // 调用主进程检测坐标
   checkCursorOutside: () => ipcRenderer.invoke('check-cursor-outside-window'),
-  activateCurrentWindow: () => ipcRenderer.invoke('activate-current-window')
+  activateCurrentWindow: () => ipcRenderer.invoke('activate-current-window'),
 
 
-  
+}
+
+const lockAPI = {
+  // 修改为不传参数，让后端弹窗
+  selectAndOpenProject: () => ipcRenderer.invoke('lock-select-and-open'),
+  openProject: (path: string) => ipcRenderer.invoke('lock-open-project', path),
+  closeProject: () => ipcRenderer.invoke('lock-close-project'),
+  writeFile: (path: string, content: string) => ipcRenderer.invoke('lock-write-file', { filePath: path, content }),
+  delete: (path: string) => ipcRenderer.invoke('lock-delete', path),
+  rename: (oldPath: string, newName: string) => ipcRenderer.invoke('lock-rename', { oldPath, newName })
+}
+const fsAPI = {
+  // openProject: () => ipcRenderer.invoke('fs-open-project-dialog'),
+  readDir: (path: string) => ipcRenderer.invoke('fs-read-project-tree', path),
+  readFile: (path: string) => ipcRenderer.invoke('fs-read-file', path),
+  // saveFile: (path: string, content: string) => ipcRenderer.invoke('fs-save-file', { filePath: path, content }),
+  // createEntry: (parentPath: string, name: string, type: 'file' | 'directory') => 
+  //   ipcRenderer.invoke('fs-create-entry', { parentPath, name, type }),
+  // deleteEntry: (path: string) => ipcRenderer.invoke('fs-delete-entry', path)
+}
+
+const securityAPI = {
+  openProject: () => ipcRenderer.invoke('sec-open-project'),
+  closeProject: () => ipcRenderer.invoke('sec-close-project'),
+  writeFile: (path: string, content: string) => ipcRenderer.invoke('sec-write-file', { path, content }),
+  create: (path: string, type: 'file' | 'directory') => ipcRenderer.invoke('sec-create', { path, type }),
+  delete: (path: string) => ipcRenderer.invoke('sec-delete', path),
+  readDir: (path: string) => ipcRenderer.invoke('fs-read-project-tree', path),
+  readFile: (path: string) => ipcRenderer.invoke('fs-read-file', path),
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
@@ -19,6 +47,10 @@ if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('api', api)
+    contextBridge.exposeInMainWorld('lockAPI', lockAPI)
+    contextBridge.exposeInMainWorld('fsAPI', fsAPI)
+    contextBridge.exposeInMainWorld('securityAPI', securityAPI)
+
   } catch (error) {
     console.error(error)
   }
@@ -27,4 +59,10 @@ if (process.contextIsolated) {
   window.electron = electronAPI
   // @ts-ignore (define in dts)
   window.api = api
+  // @ts-ignore
+  window.lockAPI = lockAPI
+  // @ts-ignore
+  window.fsAPI = fsAPI
+  // @ts-ignore
+  window.securityAPI = securityAPI
 }

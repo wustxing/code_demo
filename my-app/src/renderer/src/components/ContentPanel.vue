@@ -1,12 +1,17 @@
 <template>
   <div class="panel-content">
+
     <h3>我是面板: {{ props.params.params.title }}</h3>
     
-    <div class="test-area">
+    <div class="test-area" v-if="false">
       <p>Pinia Count: <strong>{{ store.count }}</strong></p>
       <p>Input Sync: <input v-model="store.text" /></p>
       
       <button @click="store.increment()">+1 (测试同步)</button>
+    </div>
+
+    <div>
+      <LockEditor></LockEditor>
     </div>
   </div>
 </template>

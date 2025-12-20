@@ -17,6 +17,7 @@ import Sidebar from './components/Sidebar.vue'
 import { receiveFromParent } from '@renderer/utils/window-sync' // 引入工具
 import { registerTabManager } from './utils/tab-manager' // 引入刚才写的工具
 
+
 // === 3. 处理 Dockview API 和 频道监听 ===
 let dockAPI = ref<any>(null) // 保存 API 引用
 let capi = computed(() => dockAPI.value)
