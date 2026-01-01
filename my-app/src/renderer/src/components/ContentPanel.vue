@@ -11,7 +11,7 @@
     </div>
 
     <div>
-      <LockEditor></LockEditor>
+      <LockEditor1></LockEditor1>
     </div>
   </div>
 </template>

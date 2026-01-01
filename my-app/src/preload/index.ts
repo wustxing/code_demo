@@ -40,6 +40,25 @@ const securityAPI = {
   readFile: (path: string) => ipcRenderer.invoke('fs-read-file', path),
 }
 
+const projectAPI = {
+  open: () => ipcRenderer.invoke('prj-open'),
+  close: () => ipcRenderer.invoke('prj-close'),
+
+  // 切换模式：传 true 开启独占，传 false 关闭
+  toggleLock: (locked: boolean) => ipcRenderer.invoke('prj-toggle-lock', locked),
+
+  // 统一的操作接口
+  writeFile: (path: string, content: string) => ipcRenderer.invoke('prj-write', { path, content }),
+  create: (path: string, type: 'file' | 'directory') => ipcRenderer.invoke('prj-create', { path, type }),
+  delete: (path: string) => ipcRenderer.invoke('prj-delete', path),
+
+  readDir: (path: string) => ipcRenderer.invoke('fs-read-project-tree', path),
+  // ✅ 新增
+  rename: (oldPath: string, newName: string) =>
+    ipcRenderer.invoke('prj-rename', { oldPath, newName }),
+  readFile: (path: string) => ipcRenderer.invoke('prj-read', path),
+}
+
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
@@ -50,6 +69,7 @@ if (process.contextIsolated) {
     contextBridge.exposeInMainWorld('lockAPI', lockAPI)
     contextBridge.exposeInMainWorld('fsAPI', fsAPI)
     contextBridge.exposeInMainWorld('securityAPI', securityAPI)
+    contextBridge.exposeInMainWorld('projectAPI', projectAPI)
 
   } catch (error) {
     console.error(error)
@@ -65,4 +85,7 @@ if (process.contextIsolated) {
   window.fsAPI = fsAPI
   // @ts-ignore
   window.securityAPI = securityAPI
+  // @ts-ignore
+  window.projectAPI = projectAPI
+
 }

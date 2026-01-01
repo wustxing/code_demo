@@ -36,6 +36,17 @@ export interface SecurityAPI {
   readDir: (path: string) => Promise<{ tree: FileNode[], projectInfo: string }>;
   readFile: (path: string) => Promise<string>;
 }
+interface ProjectAPI {
+  open: () => Promise<string | null>;
+  close: () => Promise<void>;
+  toggleLock: (locked: boolean) => Promise<boolean>;
+  writeFile: (path: string, content: string) => Promise<void>;
+  create: (path: string, type: 'file' | 'directory') => Promise<void>;
+  delete: (path: string) => Promise<void>;
+  readDir: (path: string) => Promise<{ tree: FileNode[], projectInfo: string }>;
+  rename: (oldPath: string, newName: string) => Promise<string>;
+  readFile: (path: string) => Promise<string>;
+}
 declare global {
   interface Window {
     electron: ElectronAPI
@@ -63,6 +74,7 @@ declare global {
     //   readDir: (path: string) => Promise<any[]>; // 简化版读目录
     // },
     securityAPI: SecurityAPI;
+    projectAPI:ProjectAPI
 
   }
 }

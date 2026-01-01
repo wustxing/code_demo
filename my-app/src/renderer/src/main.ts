@@ -8,6 +8,7 @@ import ContentPanel from './components/ContentPanel.vue'
 import CustomTab from './components/CustomTab.vue'
 import Editor from './components/Editor.vue'
 import LockEditor from './components/LockEditor.vue'
+import LockEditor1 from './components/LockEditor1.vue'
 // 1. 注册内容组件
 // const components = {
 //   // 名字 'default' 对应 addPanel 里的 component
@@ -25,6 +26,7 @@ app.component('ContentPanel', ContentPanel)
 app.component('CustomTab', CustomTab)
 app.component('Editor', Editor)
 app.component('LockEditor', LockEditor)
+app.component('LockEditor1', LockEditor1)
 
 app.use(pinia)
 app.mount('#app')

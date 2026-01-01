@@ -105,6 +105,51 @@ export class SecurityManager {
     }
   }
 
+   /**
+   * ✨ 特权重命名 (或移动)
+   * 逻辑：解锁旧父目录 & 文件 -> 重命名 -> 锁旧父目录 & 锁新文件
+   */
+  async privilegedRename(oldPath: string, newPath: string) {
+    const oldParent = path.dirname(oldPath)
+    const newParent = path.dirname(newPath)
+    
+    // 判断是否是移动到另一个文件夹 (通常重命名是在同一个文件夹，但也支持移动)
+    const isMove = oldParent !== newParent
+
+    // 1. 解锁阶段
+    // 解锁旧父目录 (允许从中移除条目)
+    await this.unlockSingleFile(oldParent)
+    
+    // 解锁文件本身 (允许修改其元数据/路径，Windows 上 Deny Delete 也会阻止重命名)
+    await this.unlockSingleFile(oldPath)
+
+    // 如果是移动到不同目录，还需要解锁目标父目录
+    if (isMove) {
+      await this.unlockSingleFile(newParent)
+    }
+
+    try {
+      // 2. 执行重命名
+      await fs.rename(oldPath, newPath)
+    } finally {
+      // 3. 回锁阶段 (无论成功失败，都要尝试恢复锁)
+      
+      // 恢复旧父目录
+      await this.lockSingleFile(oldParent)
+
+      // 如果是移动，恢复新父目录
+      if (isMove) {
+        await this.lockSingleFile(newParent)
+      }
+
+      // ⚠️ 关键：新路径下的文件必须被锁住 (因为重命名后，原有的路径失效，新路径可能失去了锁)
+      // (虽然在同一个盘符下移动通常保留 ACL，但为了保险起见，显式锁一次)
+      if (await fs.pathExists(newPath)) {
+        await this.lockSingleFile(newPath)
+      }
+    }
+  }
+
   // =========================================
   //  底层系统命令实现
   // =========================================

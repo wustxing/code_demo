@@ -7,6 +7,7 @@ import { setupLockIPC } from './ipc/lock-ipc'
 import { setupSecurityIPC } from './ipc/security-ipc'
 
 import { securityManager } from './ipc/security-manager'
+import {setupProjectIPC  } from './ipc/project-ipc'
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
@@ -67,9 +68,10 @@ app.whenReady().then(() => {
 
 
 
-  setupWindowIPC()
-  setupLockIPC()
-  setupSecurityIPC()
+  // setupWindowIPC()
+  // setupLockIPC()
+  // setupSecurityIPC()
+  setupProjectIPC()
   createWindow()
 
   app.on('activate', function () {
